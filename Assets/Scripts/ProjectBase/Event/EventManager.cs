@@ -1,0 +1,101 @@
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.Events;
+
+/// <summary>
+/// 事件注册与分发中心
+/// </summary>
+public class EventManager : SingletonBase<EventManager>
+{ 
+    private readonly Dictionary<string, IEventInfo> eventDic = new Dictionary<string, IEventInfo>();
+    // 添加事件监听
+    public void AddEventListener(string eventName, UnityAction action)
+    {
+        if (eventDic.ContainsKey(eventName))
+        {
+            (eventDic[eventName] as EventInfo).Actions += action;
+        }
+        else
+        {
+            eventDic.Add(eventName, new EventInfo(action));
+        }
+    }
+
+    // 删除事件监听
+    public void RemoveEventListener(string eventName, UnityAction action)
+    {
+        if (eventDic.ContainsKey(eventName))
+        {
+            (eventDic[eventName] as EventInfo).Actions -= action;
+        }
+    }
+
+    // 事件触发器
+    public void EventTrigger(string eventName)
+    {
+        if (eventDic.ContainsKey(eventName))
+        {
+            (eventDic[eventName] as EventInfo).Actions?.Invoke();
+        }
+    }
+
+    public void AddEventListener<T>(string eventName, UnityAction<T> action)
+    {
+        if (eventDic.ContainsKey(eventName))
+        {
+            (eventDic[eventName] as EventInfo<T>).Actions += action;
+        }
+        else
+        {
+            eventDic.Add(eventName, new EventInfo<T>(action));
+        }
+    }
+
+    public void RemoveEventListener<T>(string eventName, UnityAction<T> action)
+    {
+        if (eventDic.ContainsKey(eventName))
+        {
+            (eventDic[eventName] as EventInfo<T>).Actions -= action;
+        }
+    }
+
+    public void EventTrigger<T>(string eventName, T info)
+    {
+        if (eventDic.ContainsKey(eventName))
+        {
+            (eventDic[eventName] as EventInfo<T>).Actions?.Invoke(info);
+        }
+    }
+
+    // 清除所有事件
+    public void ClearAllEvent()
+    {
+        eventDic.Clear();
+    }
+}
+
+public interface IEventInfo
+{
+}
+
+public class EventInfo : IEventInfo
+{
+    public UnityAction Actions;
+
+    public EventInfo(UnityAction action)
+    {
+        Actions += action;
+    }
+}
+
+public class EventInfo<T> : IEventInfo
+{
+    public UnityAction<T> Actions;
+
+    // 泛型类构造函数不需要带尖括号<>
+    public EventInfo(UnityAction<T> action)
+    {
+        Actions += action;
+    }
+}
