@@ -7,13 +7,13 @@ using static TMPro.SpriteAssetUtilities.TexturePacker_JsonArray;
 [CreateAssetMenu(fileName = "UISettings", menuName = "UI/UI Settings")]
 public class UISettings : ScriptableObject
 {
-    [Tooltip("UI ManagerµÄÔ¤ÖÆÌå")]
+    [Tooltip("UI Managerï¿½ï¿½Ô¤ï¿½ï¿½ï¿½ï¿½")]
     [SerializeField] private UIManager templateUIManager = null;
-    [Tooltip("½çÃæµÄÔ¤ÖÆÌå")]
+    [Tooltip("ï¿½ï¿½ï¿½ï¿½ï¿½Ô¤ï¿½ï¿½ï¿½ï¿½")]
     [SerializeField] private List<GameObject> uisToRegister = null;
-    [Tooltip("³õÊ¼»¯ºóÄ¬ÈÏ²»¼¤»î½çÃæ")]
+    [Tooltip("ï¿½ï¿½Ê¼ï¿½ï¿½ï¿½ï¿½Ä¬ï¿½Ï²ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½")]
     [SerializeField] private bool ShouldDeactivateUI = true;
-    [Tooltip("ÊÇ·ñÊµÀý»¯½çÃæ")]
+    [Tooltip("ï¿½Ç·ï¿½Êµï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½")]
     [SerializeField] private bool ShouldInstantiateUI = true;
 
     public UIManager CreateUIInstance()
@@ -27,10 +27,7 @@ public class UISettings : ScriptableObject
                 var uiController = uiInstance.GetComponent<IUIControl>();
                 if(uiController != null)
                 {
-                    if (uiController as PanelController)
-                        uiManager.RegisterUI<PanelLayer>(ui.name, uiController);
-                    if (uiController as WindowController)
-                        uiManager.RegisterUI<WindowLayer>(ui.name, uiController);
+                    uiManager.RegisterUI(ui.name, uiController);
 
                     if (ShouldDeactivateUI && ui.activeSelf)
                         ui.SetActive(false);

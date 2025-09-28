@@ -16,11 +16,9 @@ public interface ILayer
     void HideUI(IUIControl ui);
     void HideUIById(string uiId);
     void HideAllUI();
-    int GetUIRenderPriority(IUITransform ui);
 }
 
-public abstract class UILayer<TUIController> : MonoBehaviour , ILayer
-    where TUIController : IUIControl 
+public abstract class UILayer  : ILayer
 { 
     protected Dictionary<string, IUIControl> registeredUIs;
 
@@ -92,25 +90,21 @@ public abstract class UILayer<TUIController> : MonoBehaviour , ILayer
     {
         if (!IsUIRegistered(uiId))
         {
-            //×¢²áÊ±£¬´«Èëº¯ÊýµÄid½«¸³Öµ¸øControllerµÄIdÊôÐÔ
-            ProcessUIRegister(uiId, (TUIController)ui);
-
-            SetUIRenderPriority((TUIController)ui);
+            //×¢ï¿½ï¿½Ê±ï¿½ï¿½ï¿½ï¿½ï¿½ëº¯ï¿½ï¿½ï¿½ï¿½idï¿½ï¿½ï¿½ï¿½Öµï¿½ï¿½Controllerï¿½ï¿½Idï¿½ï¿½ï¿½ï¿½
+            ProcessUIRegister(uiId, ui);
         }
         else
         {
             Debug.LogError("[AUILayerController] UI controller already registered for id: " + uiId);
         }
     }
-    public abstract int GetUIRenderPriority(IUITransform ui);
-    protected abstract void SetUIRenderPriority(TUIController ui);
 
     private bool IsUIRegistered(string uiId)
     {
         return registeredUIs.ContainsKey(uiId);
     }
 
-    protected virtual void ProcessUIRegister(string uiId, TUIController ui)
+    protected virtual void ProcessUIRegister(string uiId, IUIControl ui)
     {
         ui.UIId = uiId;
         registeredUIs.Add(uiId, ui);
@@ -120,14 +114,14 @@ public abstract class UILayer<TUIController> : MonoBehaviour , ILayer
 
     public virtual void OnUIDestroyed(IUIControl ui)
     {
-        UnRegisterUI((TUIController)ui);
+        UnRegisterUI(ui);
     }
 
     public void UnRegisterUI(string uiId)
     {
         if (IsUIRegistered(uiId))
         {
-            ProcessUIUnregister((TUIController)registeredUIs[uiId]);
+            ProcessUIUnregister(registeredUIs[uiId]);
         }
         else
         {
@@ -138,7 +132,7 @@ public abstract class UILayer<TUIController> : MonoBehaviour , ILayer
     {
         if (IsUIRegistered(ui.UIId))
         {
-            ProcessUIUnregister((TUIController)ui);
+            ProcessUIUnregister(ui);
         }
         else
         {
@@ -146,7 +140,7 @@ public abstract class UILayer<TUIController> : MonoBehaviour , ILayer
         }
     }
 
-    protected virtual void ProcessUIUnregister(TUIController ui)
+    protected virtual void ProcessUIUnregister(IUIControl ui)
     {
         ui.ActionOnUIDestroyed -= OnUIDestroyed;
         registeredUIs.Remove(ui.UIId);

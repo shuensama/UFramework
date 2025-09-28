@@ -6,17 +6,13 @@ using UnityEngine;
 
 public interface IUITransition
 {
-    UIAnimation InTransition { get; }
-    UIAnimation OutTransition { get; }
-
     void TransitionOut();
     void TransitionIn();
 
-    Action<IUITransition> ActionOnInTransitionBegin { get; set; }
-    Action<IUITransition> ActionOnOutTransitionBegin { get; set; }
-    Action<IUITransition> ActionOnInTransitionFinished { get; set; }
-    Action<IUITransition> ActionOnOutTransitionFinished { get; set; }
-
+    event Action<IUITransition> ActionOnInTransitionBegin;
+    event Action<IUITransition> ActionOnOutTransitionBegin;
+    event Action<IUITransition> ActionOnInTransitionFinished;
+    event Action<IUITransition> ActionOnOutTransitionFinished;
 }
 
 public abstract class UIAnimation : MonoBehaviour

@@ -4,15 +4,11 @@ using UnityEngine;
 using System;
 
 
-public interface IUITransform
-{
-    Transform UITransform { get; }
-}
 
 /// <summary>
-/// »ù±¾µÄUI¿ØÖÆ½Ó¿Ú£¬Ìá¹©×î»ù±¾UI½çÃæµÄ¿ØÖÆ¹¦ÄÜ£ºÏÔÊ¾ÓëÒþ²Ø
+/// ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½UIï¿½ï¿½ï¿½Æ½Ó¿Ú£ï¿½ï¿½á¹©ï¿½ï¿½ï¿½ï¿½ï¿½UIï¿½ï¿½ï¿½ï¿½Ä¿ï¿½ï¿½Æ¹ï¿½ï¿½Ü£ï¿½ï¿½ï¿½Ê¾ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
 /// </summary>
-public interface IUIControl  : IUITransform
+public interface IUIControl  
 { 
     string UIId { get; set; }
 
@@ -23,22 +19,22 @@ public interface IUIControl  : IUITransform
     void Show(IUIProperties properties);
     void Hide();
 
-    Action<IUIControl> ActionOnUIDestroyed { get; set; }
-    Action<IUIControl> ActionOnUIHide { get; set; }
+    event Action<IUIControl> ActionOnUIDestroyed;
+    event Action<IUIControl> ActionOnUIHide;
 }
 
 /// <summary>
-/// Ã¿¸öui½çÃæÉÏÐèÒª¹ÒÔØµÄ¿ØÖÆÆ÷½Å±¾£¬¿ØÖÆUIµÄÏÔÊ¾£¬Òþ²Ø£¬¶¯»­µÈ¹¦ÄÜ
+/// Ã¿ï¿½ï¿½uiï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Òªï¿½ï¿½ï¿½ØµÄ¿ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Å±ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½UIï¿½ï¿½ï¿½ï¿½Ê¾ï¿½ï¿½ï¿½ï¿½ï¿½Ø£ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½È¹ï¿½ï¿½ï¿½
 /// </summary>
 /// <typeparam name="TUIProperties"></typeparam>
-public class UIController<TUIProperties> : MonoBehaviour, IUIControl, IUITransition where TUIProperties : IUIProperties
+public class UIController : MonoBehaviour, IUIControl, IUITransition 
 {
     [Header("UI Properties")]
-    [Tooltip("UI½çÃæÊôÐÔ")]
+    [Tooltip("UIï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½")]
     [SerializeField]
-    private TUIProperties properties;
+    private IUIProperties properties;
 
-    public TUIProperties Properties { get => properties; set => properties = value; }
+    public IUIProperties Properties { get => properties; set => properties = value; }
 
     protected string uiId;
     public string UIId { get => uiId; set => uiId = value; }
@@ -46,55 +42,28 @@ public class UIController<TUIProperties> : MonoBehaviour, IUIControl, IUITransit
     protected bool isVisible;
     public bool IsVisible => isVisible;
 
-    protected Action<IUIControl> actionOnUIDestroyed;
-    protected Action<IUIControl> actionOnUIHide;
-    public Action<IUIControl> ActionOnUIDestroyed { get => actionOnUIDestroyed; set => actionOnUIDestroyed = value; }
-    public Action<IUIControl> ActionOnUIHide { get => actionOnUIHide; set => actionOnUIHide = value; }
+    public event Action<IUIControl> ActionOnUIDestroyed;
+    public event Action<IUIControl> ActionOnUIHide;
+    
 
     public Transform UITransform => transform;
 
     [Header("UI Transitions")]
-    [Tooltip("ÏÔÊ¾Òþ²ØÊ±ÊÇ·ñ²¥·Å¶¯»­")]
+    [Tooltip("ï¿½ï¿½Ê¾ï¿½ï¿½ï¿½ï¿½Ê±ï¿½Ç·ñ²¥·Å¶ï¿½ï¿½ï¿½")]
     [SerializeField]
-    protected bool shouldAnimateWhenShowingAndHiding;
+    protected bool shouldAnimate;
 
-    [Tooltip("½çÃæÏÔÊ¾µÄ¶¯»­")]
+    [Tooltip("ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ê¾ï¿½Ä¶ï¿½ï¿½ï¿½")]
     [SerializeField]
     protected UIAnimation inTransition;
-    [Tooltip("½çÃæÒþ²ØµÄ¶¯»­")]
+    [Tooltip("ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ØµÄ¶ï¿½ï¿½ï¿½")]
     [SerializeField]
-    private UIAnimation outTransition;
+    protected UIAnimation outTransition;
 
-    protected Action<IUITransition> actionOnInTransitionBegin;
-    protected Action<IUITransition> actionOnOutTransitionBegin;
-    protected Action<IUITransition> actionOnInTransitionFinished;
-    protected Action<IUITransition> actionOnOutTransitionFinished;
-
-    public UIAnimation InTransition => inTransition;
-    public UIAnimation OutTransition => outTransition;
-    public Action<IUITransition> ActionOnInTransitionBegin
-    {
-        get => actionOnInTransitionBegin;
-        set => actionOnInTransitionBegin = value;
-    }
-    public Action<IUITransition> ActionOnOutTransitionBegin
-    {
-        get => actionOnOutTransitionBegin;
-        set => actionOnOutTransitionBegin = value;
-    }
-    public Action<IUITransition> ActionOnInTransitionFinished
-    {
-        get => actionOnInTransitionFinished;
-        set => actionOnInTransitionFinished = value;
-    }
-    public Action<IUITransition> ActionOnOutTransitionFinished
-    {
-        get => actionOnOutTransitionFinished;
-        set => actionOnOutTransitionFinished = value;
-    }
-
-
-
+    public event Action<IUITransition> ActionOnInTransitionBegin;
+    public event Action<IUITransition> ActionOnOutTransitionBegin;
+    public event Action<IUITransition> ActionOnInTransitionFinished;
+    public event Action<IUITransition> ActionOnOutTransitionFinished;
 
     protected virtual void Awake()
     {
@@ -106,12 +75,12 @@ public class UIController<TUIProperties> : MonoBehaviour, IUIControl, IUITransit
         ActionOnUIDestroyed?.Invoke(this);
 
         RemoveListeners();
-        actionOnInTransitionBegin = null;
-        actionOnOutTransitionBegin = null;
-        actionOnInTransitionFinished = null;
-        actionOnOutTransitionFinished = null;
-        actionOnUIHide = null;
-        actionOnUIDestroyed = null;
+        ActionOnInTransitionBegin = null;
+        ActionOnOutTransitionBegin = null;
+        ActionOnInTransitionFinished = null;
+        ActionOnOutTransitionFinished = null;
+        ActionOnUIHide = null;
+        ActionOnUIDestroyed = null;
         
     }
 
@@ -126,9 +95,9 @@ public class UIController<TUIProperties> : MonoBehaviour, IUIControl, IUITransit
 
     public void Show(IUIProperties properties)
     {
-        Show((TUIProperties)properties);
+        Show(properties);
     }
-    public void Show(TUIProperties properties)
+    public void Show<TUIProperties>(TUIProperties properties) where TUIProperties : IUIProperties
     {  
         if(properties!=null)
         {
@@ -138,7 +107,7 @@ public class UIController<TUIProperties> : MonoBehaviour, IUIControl, IUITransit
 
         Show();
     }
-    protected virtual void SetProperties(TUIProperties properties)
+    protected virtual void SetProperties<TUIProperties>(TUIProperties properties) where TUIProperties : IUIProperties
     {
         this.properties = properties;
     }
@@ -155,9 +124,9 @@ public class UIController<TUIProperties> : MonoBehaviour, IUIControl, IUITransit
         OnShowing();
 
         MakeSelfOnForeground();
-        //¼¤»îUIµÄÊ±»úÎÊÌâ£º
-        //ÏÔÊ¾UIÔÚ¶¯»­Ç°¾ÍÓ¦¸Ã¼¤»îUI£¬¶¯»­µÄÇ°ÌáÊÇÄÜ¿´¼ûUI£¬ÌØÊâÇé¿öÊÇµ÷ÕûÍ¸Ã÷¶È
-        //Òþ²ØUIÓ¦¸ÃÔÚ¶¯»­²¥·ÅÍêºóÔÙÊ§»îUI
+        //ï¿½ï¿½ï¿½ï¿½UIï¿½ï¿½Ê±ï¿½ï¿½ï¿½ï¿½ï¿½â£º
+        //ï¿½ï¿½Ê¾UIï¿½Ú¶ï¿½ï¿½ï¿½Ç°ï¿½ï¿½Ó¦ï¿½Ã¼ï¿½ï¿½ï¿½UIï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ç°ï¿½ï¿½ï¿½ï¿½ï¿½Ü¿ï¿½ï¿½ï¿½UIï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Çµï¿½ï¿½ï¿½Í¸ï¿½ï¿½ï¿½ï¿½
+        //ï¿½ï¿½ï¿½ï¿½UIÓ¦ï¿½ï¿½ï¿½Ú¶ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ê§ï¿½ï¿½UI
         ActivateUI();
 
         if (ShouldAnimateWhenShowing())
@@ -176,9 +145,9 @@ public class UIController<TUIProperties> : MonoBehaviour, IUIControl, IUITransit
     }
     public void TransitionIn()
     {
-        //´«Èë»Øµ÷½øÈë¶¯»­×é¼þÖÐ,ÊÇÒòÎª¶¯»­¿ÉÄÜÓÃÒì²½·½·¨À´×ö£¬ÐèÒªµÈ´ý¶¯»­Íê³É²ÅÄÜµ÷ÓÃ
-        //¿ÉÄÜ»áÓÐÍ¬²½ÎÊÌâ£º¶¯»­Ã»²¥·ÅÍê¾ÍÈ¡Ïû²¥·Å¶¯»­µ¼ÖÂisVisibleÃ»ÓÐ±»ÕýÈ·ÉèÖÃ
-        //¶¯»­×é¼þÒª±£Ö¤²¥·Å¶¯»­ÖÐÈ¡Ïû¶¯»­ÒÀÈ»ÄÜ¹»µ÷ÓÃ»Øµ÷±£Ö¤Í¬²½
+        //ï¿½ï¿½ï¿½ï¿½Øµï¿½ï¿½ï¿½ï¿½ë¶¯ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½,ï¿½ï¿½ï¿½ï¿½Îªï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ì²½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Òªï¿½È´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½É²ï¿½ï¿½Üµï¿½ï¿½ï¿½
+        //ï¿½ï¿½ï¿½Ü»ï¿½ï¿½ï¿½Í¬ï¿½ï¿½ï¿½ï¿½ï¿½â£ºï¿½ï¿½ï¿½ï¿½Ã»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½È¡ï¿½ï¿½ï¿½ï¿½ï¿½Å¶ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½isVisibleÃ»ï¿½Ð±ï¿½ï¿½ï¿½È·ï¿½ï¿½ï¿½ï¿½
+        //ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Òªï¿½ï¿½Ö¤ï¿½ï¿½ï¿½Å¶ï¿½ï¿½ï¿½ï¿½ï¿½È¡ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½È»ï¿½Ü¹ï¿½ï¿½ï¿½ï¿½Ã»Øµï¿½ï¿½ï¿½Ö¤Í¬ï¿½ï¿½
         inTransition.Animate(transform, OnTransitionInFinished);
     }
     public void ActivateUI()
@@ -187,27 +156,27 @@ public class UIController<TUIProperties> : MonoBehaviour, IUIControl, IUITransit
     }
     public bool ShouldAnimateWhenShowing()
     {
-        return !IsVisible && shouldAnimateWhenShowingAndHiding && InTransition != null;
+        return !IsVisible && shouldAnimate && inTransition != null;
     }
     protected virtual void OnTransitionInBegin()
     {
-        actionOnInTransitionBegin?.Invoke(this);
+        ActionOnInTransitionBegin?.Invoke(this);
     }
     protected virtual void OnTransitionInFinished()
     {
         isVisible = true;
-        actionOnInTransitionFinished?.Invoke(this);
+        ActionOnInTransitionFinished?.Invoke(this);
     }
     protected virtual void OnTransitionOutBegin()
     {
-        actionOnOutTransitionBegin?.Invoke(this);
+        ActionOnOutTransitionBegin?.Invoke(this);
     }
     protected virtual void OnTransitionOutFinished()
     {
-        //Òþ²ØUIÓ¦¸ÃÔÚ¶¯»­²¥·ÅÍêºóÔÙÊ§»îUI
+        //ï¿½ï¿½ï¿½ï¿½UIÓ¦ï¿½ï¿½ï¿½Ú¶ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ê§ï¿½ï¿½UI
         DeactivateUI();
         isVisible = false;
-        actionOnOutTransitionFinished?.Invoke(this);
+        ActionOnOutTransitionFinished?.Invoke(this);
     }
     public void Hide()
     {
@@ -228,7 +197,7 @@ public class UIController<TUIProperties> : MonoBehaviour, IUIControl, IUITransit
     }
     private bool ShouldAnimateWhenHiding()
     {
-        return isVisible && shouldAnimateWhenShowingAndHiding && OutTransition != null;
+        return isVisible && shouldAnimate && outTransition != null;
     }
     protected virtual void OnHiding()
     {

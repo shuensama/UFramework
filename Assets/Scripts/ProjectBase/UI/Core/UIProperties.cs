@@ -3,25 +3,19 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-public interface IUIRenderPriority
-{
-    int RenderPriority { get; set; }
-
-}
-public interface IUIProperties : IUIRenderPriority
+public interface IUIProperties 
 {
     
 }
 
 /// <summary>
-/// Ãæ°åµÄÊôÐÔ
-/// ¿ÉÒÔº­¸ÇÒ»Ð©UIÏà¹ØµÄ×é¼þ
-/// Ò²¿ÉÒÔÓÃÀ´°üº¬Ò»Ð©Ó°ÏìUIÔÚ²ã¼¶ÖÐÈçºÎ¹æÔòµÄÍâÔÚ×´Ì¬
-/// Éè¼ÆÕâ¸öÊôÐÔµÄÄ¿µÄÊÇÎªÁË·½±ãÔÚUnityµÄ¼àÊÓÃæ°åÖÐÅäÖÃÃæ°åµÄÊôÐÔ
+/// ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
+/// ï¿½ï¿½ï¿½Ôºï¿½ï¿½ï¿½Ò»Ð©UIï¿½ï¿½Øµï¿½ï¿½ï¿½ï¿½
+/// Ò²ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ò»Ð©Ó°ï¿½ï¿½UIï¿½Ú²ã¼¶ï¿½ï¿½ï¿½ï¿½Î¹ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½×´Ì¬
+/// ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ôµï¿½Ä¿ï¿½ï¿½ï¿½ï¿½Îªï¿½Ë·ï¿½ï¿½ï¿½ï¿½ï¿½Unityï¿½Ä¼ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
 /// </summary>
 [Serializable]
 public class UIProperties : IUIProperties
 {
-    private int renderPriority;
-    public int RenderPriority { get =>renderPriority ; set =>renderPriority = value ; }
+  
 }
