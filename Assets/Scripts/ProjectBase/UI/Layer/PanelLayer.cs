@@ -1,5 +1,10 @@
 using System;
-public class PanelLayer : UILayer
-{
+using ShuenFramework.UI.Core;
 
+namespace ShuenFramework.UI.Layers
+{
+    public class PanelLayer : UILayer
+    {
+
+    }
 }

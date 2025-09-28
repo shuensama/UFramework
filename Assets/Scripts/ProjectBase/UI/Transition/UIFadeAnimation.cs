@@ -2,98 +2,102 @@ using System;
 using System.ComponentModel;
 using UnityEngine;
 using static UnityEngine.GraphicsBuffer;
+using ShuenFramework.UI.Core;
 
-/// <summary>
-/// 渐入动画，同样愿意自己封装DoTween的也行
-/// </summary>
-public class UIFadeAnimation : UIAnimation
+namespace ShuenFramework.UI.Transitions
 {
-    [SerializeField] private float duration = 0.5f;
-    [SerializeField] private bool isOut = false;
-
-    private CanvasGroup canvasGroup;
-    private float timer;
-    private Action currentActionOnFinished;
-
-    private float startValue;
-    private float endValue;
-
-    public override void Animate(Transform target, Action callWhenFinished)
+    /// <summary>
+    /// 攵冈硷拷锟斤拷装DoTween锟斤拷也锟斤拷
+    /// </summary>
+    public class UIFadeAnimation : UIAnimation
     {
-       if(IsAnimationCurrentlyPlaying())
+        [SerializeField] private float duration = 0.5f;
+        [SerializeField] private bool isOut = false;
+
+        private CanvasGroup canvasGroup;
+        private float timer;
+        private Action currentActionOnFinished;
+
+        private float startValue;
+        private float endValue;
+
+        public override void Animate(Transform target, Action callWhenFinished)
         {
-            //动画被打断会提前结束
-            OnAnimationInterrupted();
-            return;
-        }
-            
-
-       Initialize(target, callWhenFinished);
-
-
-    }
-    private bool IsAnimationCurrentlyPlaying()
-    {
-        return !isAnimationFinished;
-    }
-    private void OnAnimationInterrupted()
-    {
-        OnAnimationFinished();
-    }
-    private void Initialize(Transform target, Action callWhenFinished)
-    {
-        
-        if(canvasGroup ==null)
-        {
-            canvasGroup = target.GetComponent<CanvasGroup>();
-            if (canvasGroup == null)
+           if(IsAnimationCurrentlyPlaying())
             {
-                canvasGroup = target.gameObject.AddComponent<CanvasGroup>();
+                //匣前
+                OnAnimationInterrupted();
+                return;
             }
-        }
+                
 
-        if (isOut)
+           Initialize(target, callWhenFinished);
+
+
+        }
+        private bool IsAnimationCurrentlyPlaying()
         {
-            startValue = 1f;
-            endValue = 0f;
+            return !isAnimationFinished;
         }
-        else
+        private void OnAnimationInterrupted()
         {
-            startValue = 0f;
-            endValue = 1f;
+            OnAnimationFinished();
+        }
+        private void Initialize(Transform target, Action callWhenFinished)
+        {
+            
+            if(canvasGroup ==null)
+            {
+                canvasGroup = target.GetComponent<CanvasGroup>();
+                if (canvasGroup == null)
+                {
+                    canvasGroup = target.gameObject.AddComponent<CanvasGroup>();
+                }
+            }
+
+            if (isOut)
+            {
+                startValue = 1f;
+                endValue = 0f;
+            }
+            else
+            {
+                startValue = 0f;
+                endValue = 1f;
+            }
+
+            currentActionOnFinished = callWhenFinished;
+            timer = duration;
+            canvasGroup.alpha = startValue;
+            isAnimationFinished = false;
         }
 
-        currentActionOnFinished = callWhenFinished;
-        timer = duration;
-        canvasGroup.alpha = startValue;
-        isAnimationFinished = false;
-    }
-
-    private void OnAnimationFinished()
-    {
-        currentActionOnFinished?.Invoke();
-        canvasGroup.alpha = endValue;
-        currentActionOnFinished = null;
-        isAnimationFinished = true;
-        
-    }
-    private void Update()
-     {
-         if (isAnimationFinished)
+        private void OnAnimationFinished()
+        {
+            currentActionOnFinished?.Invoke();
+            canvasGroup.alpha = endValue;
+            currentActionOnFinished = null;
+            isAnimationFinished = true;
+            
+        }
+        private void Update()
          {
-             return;
+             if (isAnimationFinished)
+             {
+                 return;
+             }
+
+             if (timer > 0f)
+                DoAnimate();
+             else
+                OnAnimationFinished();
+
          }
 
-         if (timer > 0f)
-            DoAnimate();
-         else
-            OnAnimationFinished();
-
-     }
-
-    private void DoAnimate()
-    {
-        timer -= Time.deltaTime;
-        canvasGroup.alpha = Mathf.Lerp(endValue, startValue, timer / duration);
+        private void DoAnimate()
+        {
+            timer -= Time.deltaTime;
+            canvasGroup.alpha = Mathf.Lerp(endValue, startValue, timer / duration);
+        }
     }
 }

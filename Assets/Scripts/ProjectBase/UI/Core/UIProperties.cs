@@ -3,19 +3,22 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-public interface IUIProperties 
+namespace ShuenFramework.UI.Core
 {
-    
-}
+    public interface IUIProperties 
+    {
+        
+    }
 
-/// <summary>
-/// ��������
-/// ���Ժ���һЩUI��ص����
-/// Ҳ������������һЩӰ��UI�ڲ㼶����ι��������״̬
-/// ���������Ե�Ŀ����Ϊ�˷�����Unity�ļ��������������������
-/// </summary>
-[Serializable]
-public class UIProperties : IUIProperties
-{
-  
+    /// <summary>
+    /// 
+    /// ԺһЩUIص
+    /// ҲһЩӰUIڲ㼶ι״̬
+    /// ԵĿΪ˷Unityļ
+    /// </summary>
+    [Serializable]
+    public class UIProperties : IUIProperties
+    {
+      
+    }
 }

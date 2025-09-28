@@ -1,65 +1,53 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
+using ShuenFramework.UI.Core;
 using UnityEngine;
 using UnityEngine.Device;
-using static TMPro.SpriteAssetUtilities.TexturePacker_JsonArray;
 
-[CreateAssetMenu(fileName = "UISettings", menuName = "UI/UI Settings")]
-public class UISettings : ScriptableObject
+namespace ShuenFramework.UI
 {
-    [Tooltip("UI Manager��Ԥ����")]
-    [SerializeField] private UIManager templateUIManager = null;
-    [Tooltip("�����Ԥ����")]
-    [SerializeField] private List<GameObject> uisToRegister = null;
-    [Tooltip("��ʼ����Ĭ�ϲ��������")]
-    [SerializeField] private bool ShouldDeactivateUI = true;
-    [Tooltip("�Ƿ�ʵ��������")]
-    [SerializeField] private bool ShouldInstantiateUI = true;
-
-    public UIManager CreateUIInstance()
+    [Serializable]
+    public class UILayerMapping
     {
-        var uiManager = Instantiate(templateUIManager);
-        if(ShouldInstantiateUI)
-        {
-            foreach(var ui in uisToRegister)
-            {
-                var uiInstance = Instantiate(ui);
-                var uiController = uiInstance.GetComponent<IUIControl>();
-                if(uiController != null)
-                {
-                    uiManager.RegisterUI(ui.name, uiController);
-
-                    if (ShouldDeactivateUI && ui.activeSelf)
-                        ui.SetActive(false);
-                }
-                else
-                {
-                    Debug.LogError("[UIConfig] UI doesn't contain a UIController! Skipping " + ui.name);
-                }
-            }
-        }
-        return uiManager;
+        public string layerName;
+        public UILayer layerPrefab;
+        public List<GameObject> uiPrefabs;
     }
 
-    private void OnValidate()
+    [CreateAssetMenu(fileName = "UISettings", menuName = "UI/UI Settings")]
+    public class UISettings : ScriptableObject
     {
-        List<GameObject> uisToRemove = new List<GameObject>();
-        for (int i = 0; i < uisToRegister.Count; i++)
-        {
-            var ui = uisToRegister[i].GetComponent<IUIControl>();
-            if (ui == null)
-            {
-                uisToRemove.Add(uisToRemove[i]);
-            }
-        }
+        [Tooltip("Layer and UI prefab mappings")]
+        [SerializeField] private List<UILayerMapping> layerMappings;
+        public List<UILayerMapping> LayerMappings => layerMappings;
 
-        if (uisToRemove.Count > 0)
+        [Tooltip("Deactivate UIs on start")]
+        [SerializeField] private bool shouldDeactivateUI = true;
+        public bool ShouldDeactivateUI => shouldDeactivateUI;
+
+        [Tooltip("Instantiate UIs on start")]
+        [SerializeField] private bool shouldInstantiateUI = true;
+        public bool ShouldInstantiateUI => shouldInstantiateUI;
+
+
+        private void OnValidate()
         {
-            Debug.LogError("[UISettings] Some UIs that were added to the UI Prefab List didn't have UIControllers attached to them! Removing.");
-            foreach (var ui in uisToRemove)
+            if (layerMappings == null) return;
+            
+            foreach (var mapping in layerMappings)
             {
-                Debug.LogError("[UISettings] Removed " + ui.name + " from " + name + " as it has no UIController attached!");
-                uisToRegister.Remove(ui);
+                if (mapping.uiPrefabs == null) continue;
+                
+                mapping.uiPrefabs.RemoveAll(uiPrefab =>
+                {
+                    if (uiPrefab != null && uiPrefab.GetComponent<IUIControl>() == null)
+                    {
+                        Debug.LogError($"[UISettings] Removed '{uiPrefab.name}' from '{mapping.layerName}' as it has no UIController attached!");
+                        return true;
+                    }
+                    return false;
+                });
             }
         }
     }
