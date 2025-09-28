@@ -1,0 +1,25 @@
+Library/
+.utmp/
+obj/
+Log/
+*.log
+.vs/
+.vsconfig
+Temp/
+*.sln
+*.csproj
+*.sln
+*.userprefs
+*.unityproj
+*.DS_Store
+*.dwlt
+Bin/
+Assets/TextMesh Pro/
+Assets/TextMesh Pro.meta
+/ProjectSettings/
+/Packages/
+/UserSettings/
+/Assets/Settings/
+/Assets/Settings.meta
+/Assets/UniversalRenderPipelineGlobalSettings.asset
+/Assets/UniversalRenderPipelineGlobalSettings.asset.meta
