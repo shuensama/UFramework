@@ -12,11 +12,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2b7b81c44dc5fb146bc47236d6a57b68, type: 3}
   m_Name: UISettings
   m_EditorClassIdentifier: 
-  templateUIManager: {fileID: 1393569568518313481, guid: cf8a7796029915b49b17637d8d4f5bae, type: 3}
   layerMappings:
   - layerName: Panel
     layerPrefab: {fileID: 1730113934121241894, guid: d1ba6f5f45e133941bdf1f6292882d65, type: 3}
     uiPrefabs:
     - {fileID: 3777779153335155592, guid: 9155b1dcd767a774ea018528e952ca55, type: 3}
-  shouldDeactivateUI: 0
-  shouldInstantiateUI: 1
+  shouldDeactivateUI: 1
+  shouldInstantiateUI: 0
